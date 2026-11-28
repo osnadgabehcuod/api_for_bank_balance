@@ -1,10 +1,9 @@
 package com.example.demo;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
+
+import java.math.BigDecimal;
+
 //creating the database
 @Entity //map this class to a table in my db
 @Table(name = "bankAccounts")
@@ -16,6 +15,8 @@ public class Account {
     private Long id;
 
     //other column keys "variables" for the table
+    @Column(nullable = false, updatable = false)
+    private String ownerUsername;
     private String accountNumber;
     private Double accountBalance;
     private String currency;
@@ -46,5 +47,13 @@ public class Account {
     //setters to post the entered amount from users
     public void setAccountBalance(Double accountBalance){
         this.accountBalance = accountBalance;
+    }
+    //getter for new user
+    public String getOwnerUsername() {
+        return ownerUsername;
+    }
+    //setter for newUser
+    public void setOwnerUsername(String ownerUsername) {
+        this.ownerUsername = ownerUsername;
     }
 }
