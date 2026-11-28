@@ -1,7 +1,10 @@
 package com.example.demo;
 
+import jakarta.transaction.Transaction;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.kafka.core.KafkaTemplate;
+import java.util.Optional;
 
 import java.util.Optional;
 
@@ -9,10 +12,13 @@ import java.util.Optional;
 public class AccountService {
     private final AccountRepository accountRepository;
     private final TransactionRecordRepository transactionRecordRepository;
+    private final KafkaTemplate<String, TransferCompletedEvent> kafkaTemplate;
 
-    public AccountService(AccountRepository accountRepository, TransactionRecordRepository transactionRecordRepository){
+    public AccountService(AccountRepository accountRepository,
+                          TransactionRecordRepository transactionRecordRepository, KafkaTemplate<String, TransferCompletedEvent> kafkaTemplate){
         this.accountRepository = accountRepository;
         this.transactionRecordRepository = transactionRecordRepository;
+        this.kafkaTemplate = kafkaTemplate;
     }
 
     @Transactional
@@ -75,7 +81,15 @@ public class AccountService {
         accountRepository.save(target);
 
         //save immutable transaction receipt
-        TransactionRecord record = new TransactionRecord(idempotencyKey, SourceAccountId,TargetAccountId,request.getAmount(), "COMPLETED");
-        return transactionRecordRepository.save(record);
+        TransactionRecord record = new TransactionRecord(idempotencyKey, SourceAccountId,
+                TargetAccountId,request.getAmount(), "COMPLETED");
+
+        TransactionRecord savedRecord = transactionRecordRepository.save(record);
+        //publish event asynchronuosly to the kafka topic "transfer-events"
+        TransferCompletedEvent event = new TransferCompletedEvent(request.getAmount(), idempotencyKey, source.getCurrency(), SourceAccountId, TargetAccountId);
+        //inject the transaction record receipt
+        kafkaTemplate.send("transfer-events", idempotencyKey, event);
+
+        return savedRecord;
     }
 }
