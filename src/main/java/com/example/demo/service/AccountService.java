@@ -1,11 +1,16 @@
-package com.example.demo;
+package com.example.demo.service;
 
-import jakarta.transaction.Transaction;
+import com.example.demo.model.Account;
+import com.example.demo.model.TransactionRecord;
+import com.example.demo.dto.TransferCompletedEvent;
+import com.example.demo.dto.TransferRequest;
+import com.example.demo.repository.AccountRepository;
+import com.example.demo.repository.TransactionRecordRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.kafka.core.KafkaTemplate;
-import java.util.Optional;
 
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -13,6 +18,11 @@ public class AccountService {
     private final AccountRepository accountRepository;
     private final TransactionRecordRepository transactionRecordRepository;
     private final KafkaTemplate<String, TransferCompletedEvent> kafkaTemplate;
+
+    //
+    public List<Account> getAccountsForUser(String loggedInUser){
+        return accountRepository.findOwnerUsername(loggedInUser);
+    }
 
     public AccountService(AccountRepository accountRepository,
                           TransactionRecordRepository transactionRecordRepository, KafkaTemplate<String, TransferCompletedEvent> kafkaTemplate){

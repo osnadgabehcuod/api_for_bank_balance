@@ -1,8 +1,6 @@
-package com.example.demo;
+package com.example.demo.model;
 
 import jakarta.persistence.*;
-
-import java.math.BigDecimal;
 
 //creating the database
 @Entity //map this class to a table in my db

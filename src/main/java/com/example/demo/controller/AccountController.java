@@ -1,12 +1,17 @@
-package com.example.demo;
+package com.example.demo.controller;
 
+import com.example.demo.model.Account;
+import com.example.demo.model.TransactionRecord;
+import com.example.demo.dto.TransferRequest;
+import com.example.demo.repository.AccountRepository;
+import com.example.demo.service.AccountService;
 import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.security.core.Authentication;
 
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/v1/accounts")
@@ -25,9 +30,17 @@ public class AccountController {
 
     //fetch all accounts in the db
     @GetMapping("/balance")
-    public List<Account> getAllAccounts(){
-        return accountRepository.findAll();
+    //pull out a specific user's account details
+
+    //auth for the account balance pull up
+    public ResponseEntity<List<Account>> getMyBalances(Authentication authentication){
+        String loggedInUser = authentication.getName();
+        return ResponseEntity.ok(accountService.getAccountsForUser(loggedInUser));
     }
+
+//    public List<Account> getAllAccounts(){
+//        return accountRepository.findAll();
+//    }
     //from postman, get all entries from the user and post them into the db
     @PostMapping
     public Account createAccount(@Valid @RequestBody Account newAccount, Authentication authentication){

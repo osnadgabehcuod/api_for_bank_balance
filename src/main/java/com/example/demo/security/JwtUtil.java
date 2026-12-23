@@ -1,7 +1,8 @@
-package com.example.demo;
+package com.example.demo.security;
 
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.security.Keys;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import javax.crypto.SecretKey;
@@ -10,8 +11,16 @@ import java.util.Date;
 
 @Component
 public class JwtUtil {
-    private static final String SECRET = "CanadianBankingEnterpriseSecretKey2026";
-    private final SecretKey key = Keys.hmacShaKeyFor(SECRET.getBytes(StandardCharsets.UTF_8));
+//    private static final String SECRET = "CanadianBankingEnterpriseSecretKey2026";
+//    private final SecretKey key = Keys.hmacShaKeyFor(SECRET.getBytes(StandardCharsets.UTF_8));
+    private final SecretKey key;
+
+
+    //Spring should read jwt.secret from application.properties before handing it over to this constructor
+    public JwtUtil(@Value("${jwt.secret}") String secret){
+        this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
+    }
+
 
     // generate a valid token for 1 hour (3,600,000ms)
     public String generateToken(String username, String role){

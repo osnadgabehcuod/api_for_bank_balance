@@ -1,4 +1,4 @@
-package com.example.demo;
+package com.example.demo.security;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -31,7 +31,8 @@ public class SecurityConfig {
 
         //set url access rules
         http.authorizeHttpRequests(auth -> {
-            auth.requestMatchers("/api/v1/auth/**").permitAll();
+            auth.requestMatchers("/api/v1/auth/**", "/api/v1/auth/**","/v3/api-docs/**",
+                    "/swagger-ui/**", "/swagger-ui.html").permitAll();
             //auth.requestMatchers("/h2-console/**").permitAll();
             // to authorize for H2 console
             auth.anyRequest().authenticated();
